@@ -10,6 +10,8 @@
     конденсаторы, ключи). Наведение на вывод, провод или клемму — подсветка всей цепи и подсказка.
   * «Шилд» — плата шилда с разъёмами: наведение на вывод разъёма — куда он идёт на Discovery и к модулю.
   * «Таблица» — все сигналы с поиском.
+  * «Сборка 3D» — как ставится Discovery на шилд: 3D-сцена и снимки (tools/docs_gen/asm3d.py; three.js грузится
+    только при открытии вкладки, без интернета остаются снимки docs/assembly/3d/).
 
 Данные — из Core/e2/e2_pins.h и Core/els_config.h (выводы STM32), hardware/shield/design.py (разъёмы и детали
 шилда) и els_shield.kicad_pcb (где стоят разъёмы) — страница всегда совпадает с прошивкой и платой.
@@ -20,6 +22,7 @@ sys.path.insert(0, HERE)
 import wiring_svg as W                          # noqa: E402  выводы STM32, P1/P2, названия
 import shield_docs as SD                        # noqa: E402  разъёмы шилда и их места на плате
 import design as D                              # noqa: E402  (путь добавил shield_docs)
+import asm3d                                    # noqa: E402  вкладка «Сборка 3D»
 
 ROOT = W.ROOT
 OUT = os.path.join(ROOT, 'docs', 'wiring.html')
@@ -439,9 +442,9 @@ svg.dim .hl{opacity:1!important}svg.dim .w.hl{stroke-width:4.5}
 #tbl th{color:var(--dim);font-weight:600;position:sticky;top:0;background:var(--bg)}
 #tbl tr:hover td{background:#14203a;cursor:pointer}#tbl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
 @media (max-width:700px){.view{height:70vh}.tools input{min-width:0;flex:1}}
-</style></head><body>
+__ASMCSS__</style></head><body>
 <header><h1>Схема подключения</h1><span>STM32F4DISCOVERY · шилд rev 2 · данные из прошивки и платы KiCad</span></header>
-<nav><button data-p="sch" class="on">Полная схема</button><button data-p="sh">Шилд</button><button data-p="tb">Таблица</button>
+<nav><button data-p="sch" class="on">Полная схема</button><button data-p="sh">Шилд</button><button data-p="tb">Таблица</button><button data-p="asm">Сборка 3D</button>
 <button onclick="location.href='assembly/README.md'">Сборка и покупки →</button></nav>
 <div class="tools"><input id="q" placeholder="Найти: PA1, энкодер, J5, кнопка…"><button onclick="zoom(1.3)">＋</button><button onclick="zoom(1/1.3)">−</button>
 <button onclick="fit()">Вписать</button><span>Колесо — масштаб, перетаскивание — сдвиг. Наведите на вывод, провод или клемму — подсветится вся цепь; клик — закрепить.</span></div>
@@ -450,6 +453,7 @@ svg.dim .hl{opacity:1!important}svg.dim .w.hl{stroke-width:4.5}
 <div class="pane" id="p-sh"><div class="view"><svg id="s-sh" viewBox="0 0 __W2__ __H2__">__SH__</svg></div>
 <p class="note">Шилд сверху, Discovery снята. Наведите на вывод разъёма — куда он идёт на Discovery и к какой клемме модуля. Квадратный вывод — первый.</p></div>
 <div class="pane" id="p-tb">__TB__</div>
+__ASM__
 <div id="tip"></div>
 <script>
 const D=__DATA__;
@@ -497,11 +501,16 @@ $$('.view svg').forEach(svg=>{const v=getVB(svg);VB[svg.id]=[v.x,v.y,v.width,v.h
  const up=ev=>{pts.delete(ev.pointerId);if(pts.size<2)pinch=null;if(!pts.size)drag=null;};
  svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
 });
+__ASMJS__
 // вкладки
 function show(p){cur=p;$$('nav button[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p==p));$$('.pane').forEach(x=>x.classList.toggle('on',x.id=='p-'+p));
- document.querySelectorAll('.tools button').forEach(b=>b.style.display=p=='tb'?'none':'');try{history.replaceState(null,'','#'+p);}catch(e){}}
+ $('.tools').style.display=p=='asm'?'none':'';
+ document.querySelectorAll('.tools button').forEach(b=>b.style.display=p=='tb'?'none':'');try{history.replaceState(null,'','#'+p);}catch(e){}
+ if(p=='asm')asmOpen();}
 $$('nav button[data-p]').forEach(b=>b.onclick=()=>show(b.dataset.p));
-if(['sch','sh','tb'].includes(location.hash.slice(1)))show(location.hash.slice(1));
+{const h=location.hash.slice(1),m=h.match(/^asm-(ok|rot|flip|under)(-shot)?$/);
+ if(m){A.mode=m[1];if(m[2]){document.body.classList.add('shot');A.ex=m[1]=='ok'?0:14;$('#a-ex').value=A.ex}asmVerdict();show('asm')}
+ else if(['sch','sh','tb','asm'].includes(h))show(h);}
 // таблица → схема
 $$('#tbl tbody tr').forEach(r=>r.onclick=()=>{show('sch');pinned=[r.dataset.s];hl($('#s-sch'),pinned);});
 // поиск
@@ -519,6 +528,8 @@ def main():
     page = (PAGE.replace('__W1__', str(w1)).replace('__H1__', str(int(h1))).replace('__SCH__', sch)
             .replace('__W2__', str(w2)).replace('__H2__', str(h2)).replace('__SH__', sh).replace('__TB__', table(sigs))
             .replace('__DATA__', json.dumps(sigs, ensure_ascii=False)))
+    asm_html, asm_js = asm3d.pane(SD.footprints(), W.P1, W.P2)
+    page = page.replace('__ASMCSS__', asm3d.CSS).replace('__ASM__', asm_html).replace('__ASMJS__', asm_js)
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write(page)
     miss = [k for k, s in sigs.items() if not s['mid'] and k != 'AUDIO_RESET']
