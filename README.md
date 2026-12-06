@@ -22,7 +22,7 @@
   каждый режим с примером («резьба M20×1.5 длиной 80 мм — делайте так»), все сообщения и что с ними делать.
 - **Настроить под свой станок** — [механика станка](docs/manual/mechanics.md): шаг винтов, моторы, микрошаг,
   энкодер — где взять числа, какие сочетания подходят, наборы, проверенные на стенде.
-- **Что куда подключать** — [docs/wiring.html](docs/wiring.html): интерактивная схема — каждая нога Discovery,
+- **Что куда подключать** — [docs/wiring.html](docs/wiring.html) (открыть как страницу: [https://tepmehatop.github.io/Lathe-cnc-controller-stm32/wiring.html](https://tepmehatop.github.io/Lathe-cnc-controller-stm32/wiring.html), сборка в 3D — [#asm](https://tepmehatop.github.io/Lathe-cnc-controller-stm32/wiring.html#asm)): интерактивная схема — каждая нога Discovery,
   провод, деталь шилда и клемма модуля (откройте файл в браузере).
 - **Как собрать** — [docs/assembly](docs/assembly/README.md): список покупок, заказ и пайка шилда, какой провод куда
   (схема на каждый разъём), первое включение по блокам. Макетка без шилда — [docs/README.md](docs/README.md).

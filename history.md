@@ -906,3 +906,13 @@ Wi-Fi на 4.3" (5 перезагрузок, когда подключат); о�
   выводы совпадают, но кнопки, светодиоды и USB в щели, гнёзда против шелкографии — не задумано.
 - Снимки docs/assembly/3d/ (tools/docs_gen/asm3d_shots.py: KiCad render + headless Chrome) — во вкладке и в
   docs/assembly/README.md у шага установки Discovery.
+
+## 2026-12-06 — main, GitHub Pages, SMD-список для запайки
+
+### Сделано
+- Ветка feature/7e2-v3.8-port влита в main (fast-forward, 17 коммитов).
+- GitHub Pages включён (main, /docs): https://tepmehatop.github.io/Lathe-cnc-controller-stm32/wiring.html — схема
+  и «Сборка 3D» (#asm) открываются страницей; ссылки в README.md и docs/assembly/README.md.
+- hardware/shield/bom.md — раздел «SMD для запайки» (gen_bom.py из design.py): 80 SMD-деталей; конденсаторы с
+  номиналом сразу в pF / nF / µF и кодом на ленте (102/103/104/226), резисторы с кодом (101/221/471/102/103),
+  назначение, «купить» с запасом; транзисторы и диод — как ставить (катод D1 — к закрытому концу рамки, площадка 1).
