@@ -124,7 +124,7 @@ ol.steps > li { margin-bottom: 10px; }
 <tr><th>Устройство</th><th>Как подключить к компьютеру</th><th>Команда (или кнопка в PlatformIO)</th></tr>
 <tr><td>Плата STM32 (контроллер)</td><td>mini-USB в разъём ST-Link (вверху платы)</td><td>без линеек: <code>pio run -e stm32f407_discovery -t upload</code><br>с блоком DRO: <code>pio run -e stm32f407_dro -t upload</code><br>линейки напрямую: <code>pio run -e stm32f407_scales -t upload</code></td></tr>
 <tr><td>Дисплей 4.3" JC4827W543 — не поддерживается после v0.4.1</td><td>USB-C дисплея</td><td>последняя прошивка — релиз v0.4.1</td></tr>
-<tr><td>Дисплей 10.1" JC8012P4A1C</td><td>USB-C дисплея</td><td><code>pio run -e jc8012p4a1c -t upload</code></td></tr>
+<tr><td>Дисплей 10.1" JC8012P4A1C</td><td>USB-C дисплея</td><td><code>pio run -e jc8012p4a1c -t upload</code> (ESP32-P4 rev 3.x — <code>jc8012p4a1c_v3</code>)</td></tr>
 <tr><td>Дисплей 7" JC1060P470 (не проверен на железе)</td><td>USB-C дисплея</td><td><code>pio run -e jc1060p470 -t upload</code> — плата JC1060WP470C_I_W_Y (модуль M3); метка «V2» — <code>jc1060p470_v2</code>, ESP32-P4 rev 3 — <code>jc1060p470_v3</code>. Плата N/C_I_W (отдельный ESP32-C6) — те же с <code>iw</code>: <code>jc1060p470iw</code>, <code>jc1060p470iw_v2</code>, <code>jc1060p470iw_v3</code> (docs/windows/README.md, «7 дюймов»)</td></tr>
 <tr><td>Arduino Mega — эмулятор (по желанию)</td><td>USB Mega</td><td>в папке <code>Simulator/dro_simulator</code>: <code>pio run -t upload</code></td></tr>
 </table>
