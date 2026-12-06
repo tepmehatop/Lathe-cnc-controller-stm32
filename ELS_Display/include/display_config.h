@@ -16,7 +16,7 @@
 // Управление сборкой: установить нужный флаг в platformio.ini build_flags:
 //   -DJC4827W543_DISPLAY=1   → 4.3" ESP32-S3 (env:jc4827w543)
 //   -DJC8012P4A1C_DISPLAY=1  → 10.1" ESP32-P4 (env:jc8012p4a1c)
-//   -DJC1060P470_DISPLAY=1   → 7" ESP32-P4 (env:jc1060p470, jc1060p470_v2, jc1060p470_v3)
+//   -DJC1060P470_DISPLAY=1   → 7" ESP32-P4 (env:jc1060p470, _v2, _v3 — плата C_I_W_Y; jc1060p470iw, iw_v2, iw_v3 — N/C_I_W)
 // ============================================================================
 
 #ifdef JC8012P4A1C_DISPLAY

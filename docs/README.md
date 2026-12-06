@@ -31,7 +31,7 @@ STM32F4DISCOVERY, кабель mini-USB, дисплей JC8012P4A1C (10.1") ил
 | Плата STM32 с линейками напрямую | `pio run -e stm32f407_scales -t upload` |
 | Дисплей 4.3" — не поддерживается после v0.4.1 | последняя прошивка — релиз v0.4.1 |
 | Дисплей 10.1" | `pio run -e jc8012p4a1c -t upload` |
-| Дисплей 7" (не проверен на железе) | `pio run -e jc1060p470 -t upload` (метка «V2» — `jc1060p470_v2`, ESP32-P4 rev 3 — `jc1060p470_v3`) |
+| Дисплей 7" (не проверен на железе) | `pio run -e jc1060p470 -t upload` — плата C_I_W_Y (модуль M3); метка «V2» — `jc1060p470_v2`, ESP32-P4 rev 3 — `jc1060p470_v3`. Плата N/C_I_W (отдельный ESP32-C6) — `jc1060p470iw`, `iw_v2`, `iw_v3` ([какой выбрать](windows/README.md#7-дюймов--какой-файл-и-если-экран-не-включился)) |
 | Arduino Mega — эмулятор | в `Simulator/dro_simulator`: `pio run -t upload` |
 
 ## 4. Настройка
