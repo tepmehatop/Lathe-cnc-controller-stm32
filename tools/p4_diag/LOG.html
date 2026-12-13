@@ -9,13 +9,14 @@ h1{font-size:1.55em}button{padding:12px 18px;font:inherit;border:0;border-radius
 button:disabled{background:#606b7b;cursor:default}#status{font-weight:bold}
 pre{height:34vh;overflow:auto;background:#112235;color:#cef5df;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 </style>
-<h1>ELS · Журнал дисплея 10,1″ V3</h1>
-<p>Оставьте только USB к компьютеру. Закройте вкладку прошивки. Выберите порт дисплея (обычно CH340). Страница перезапустит дисплей и будет читать сообщения 25 секунд.</p>
+<h1>ELS · Журнал дисплея 7″ и 10,1″ V3</h1>
+<p>Оставьте только USB к компьютеру. Закройте вкладку прошивки. Выберите порт дисплея (USB JTAG/Serial или CH340). Запись длится 25 секунд.</p>
+<p><label><input id="reset" type="checkbox" checked> Попробовать перезапустить дисплей при подключении</label></p>
 <button id="start">1. Записать запуск</button>
 <button id="save" disabled>2. Сохранить журнал</button>
 <p id="status" role="status">Ожидаю подключения</p>
 <pre id="output"></pre>
-<p>Если внизу пусто, во время записи коротко нажмите RST на дисплее без BOOT. В тесте с полосами коснитесь экрана несколько раз. Сохраните журнал даже при ошибке.</p>
+<p>Если в окне пусто, во время записи коротко нажмите RST на дисплее без BOOT. В тесте с полосами коснитесь экрана несколько раз. Сохраните журнал даже при ошибке. Если порт отключился, снимите галочку перезапуска и повторите запись.</p>
 <p>Файл остаётся на компьютере. Передайте его автору лично. Лог может содержать сведения об устройстве.</p>
 <script>
 'use strict';
@@ -30,7 +31,7 @@ function append(s) {
 }
 if (!navigator.serial) {
   start.disabled = true;
-  statusLine.textContent = 'Распакуйте архив и откройте LOG.html в Chrome или Edge на компьютере.';
+  statusLine.textContent = 'Откройте LOG.html в Chrome или Edge на компьютере.';
 }
 start.onclick = async () => {
   start.disabled = true;
@@ -38,6 +39,7 @@ start.onclick = async () => {
   const decoder = new TextDecoder();
   try {
     port = await navigator.serial.requestPort();
+    save.disabled = true;
     logText = '';
     fileName = 'ELS-' + new Date().toISOString().replace(/[:.]/g,'-') + '.txt';
     const info = port.getInfo();
@@ -46,7 +48,7 @@ start.onclick = async () => {
     opened = true;
     reader = port.readable.getReader();
     statusLine.textContent = 'Запись началась';
-    try {
+    if (document.getElementById('reset').checked) try {
       await port.setSignals({dataTerminalReady:false, requestToSend:true});
       await wait(120);
       await port.setSignals({dataTerminalReady:false, requestToSend:false});

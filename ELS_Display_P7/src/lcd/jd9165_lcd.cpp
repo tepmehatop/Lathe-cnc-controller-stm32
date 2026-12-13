@@ -11,6 +11,12 @@
 #include "esp_lcd_jd9165.h"
 #include "jd9165_lcd.h"
 
+#ifdef P4_LCD_DIAG
+#include "els_diag.h"
+#else
+#define LCD_STAGE(msg) ((void)0)
+#endif
+
 extern "C" {
 extern const jd9165_lcd_init_cmd_t jd9165_init_v1[];
 extern const uint16_t jd9165_init_v1_size;
@@ -33,6 +39,7 @@ void jd9165_lcd::begin()
     esp_ldo_channel_config_t ldo_cfg = {};
     ldo_cfg.chan_id = 3;
     ldo_cfg.voltage_mv = 2500;
+    LCD_STAGE("LDO3 2500mV");
     ESP_ERROR_CHECK(esp_ldo_acquire_channel(&ldo_cfg, &ldo));
 
     if (_bl >= 0) {
@@ -50,12 +57,14 @@ void jd9165_lcd::begin()
     // phy_clk_src = 0 даёт ESP-IDF выбрать PLL_F20M для ES и XTAL для rev 3.
     // Явный MIPI_DSI_PHY_CLK_SRC_DEFAULT задавал устаревший PLL_F20M и на rev 3.
     bus_cfg.lane_bit_rate_mbps = 750;
+    LCD_STAGE("DSI clock=auto 2x750Mbps");
     ESP_ERROR_CHECK(esp_lcd_new_dsi_bus(&bus_cfg, &bus));
 
     esp_lcd_dbi_io_config_t dbi_cfg = {};
     dbi_cfg.virtual_channel = 0;
     dbi_cfg.lcd_cmd_bits = 8;
     dbi_cfg.lcd_param_bits = 8;
+    LCD_STAGE("DBI");
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_dbi(bus, &dbi_cfg, &s_io));
 
     esp_lcd_dpi_panel_config_t dpi = {};
@@ -91,10 +100,14 @@ void jd9165_lcd::begin()
     panel_cfg.rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB;
     panel_cfg.bits_per_pixel = 16;
     panel_cfg.vendor_config = &vendor;
+    LCD_STAGE("JD9165 1024x600 52MHz");
     ESP_ERROR_CHECK(esp_lcd_new_panel_jd9165(s_io, &panel_cfg, &s_panel));
+    LCD_STAGE("reset");
     ESP_ERROR_CHECK(esp_lcd_panel_reset(s_panel));
+    LCD_STAGE("panel init");
     ESP_ERROR_CHECK(esp_lcd_panel_init(s_panel));
 
+    LCD_STAGE("backlight GPIO23 ON");
     set_backlight(true);
 }
 
@@ -107,5 +120,10 @@ uint16_t *jd9165_lcd::frame_buffer()
 
 void jd9165_lcd::lcd_draw_bitmap(uint16_t x_start, uint16_t y_start, uint16_t x_end, uint16_t y_end, uint16_t *color_data)
 {
-    esp_lcd_panel_draw_bitmap(s_panel, x_start, y_start, x_end, y_end, color_data);
+    esp_err_t result = esp_lcd_panel_draw_bitmap(s_panel, x_start, y_start, x_end, y_end, color_data);
+#ifdef P4_LCD_DIAG
+    ESP_ERROR_CHECK(result);
+#else
+    (void)result;
+#endif
 }

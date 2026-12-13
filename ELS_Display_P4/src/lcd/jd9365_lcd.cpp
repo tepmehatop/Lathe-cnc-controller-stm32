@@ -29,8 +29,7 @@
 #define EXAMPLE_PIN_NUM_BK_LIGHT GPIO_NUM_23
 
 #ifdef P4_LCD_DIAG
-#include "esp_rom_sys.h"
-#define LCD_STAGE(msg) esp_rom_printf("[LCD] %s\n", msg)
+#include "els_diag.h"
 #else
 #define LCD_STAGE(msg) ((void)0)
 #endif
