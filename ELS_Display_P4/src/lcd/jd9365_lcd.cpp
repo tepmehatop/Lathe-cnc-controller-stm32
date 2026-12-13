@@ -28,6 +28,13 @@
 #define EXAMPLE_LCD_BK_LIGHT_OFF_LEVEL !EXAMPLE_LCD_BK_LIGHT_ON_LEVEL
 #define EXAMPLE_PIN_NUM_BK_LIGHT GPIO_NUM_23
 
+#ifdef P4_LCD_DIAG
+#include "esp_rom_sys.h"
+#define LCD_STAGE(msg) esp_rom_printf("[LCD] %s\n", msg)
+#else
+#define LCD_STAGE(msg) ((void)0)
+#endif
+
 static const char *TAG = "example";
 esp_lcd_panel_handle_t panel_handle = NULL;
 esp_lcd_panel_io_handle_t io_handle = NULL;
@@ -75,6 +82,7 @@ void jd9365_lcd::example_bsp_set_lcd_backlight(uint32_t level)
 
 void jd9365_lcd::begin()
 {   
+    LCD_STAGE("LDO3 2500mV");
     example_bsp_enable_dsi_phy_power();
     example_bsp_init_lcd_backlight();
     example_bsp_set_lcd_backlight(EXAMPLE_LCD_BK_LIGHT_OFF_LEVEL);
@@ -82,17 +90,23 @@ void jd9365_lcd::begin()
     // 首先创建 MIPI DSI 总线，它还将初始化 DSI PHY
     esp_lcd_dsi_bus_handle_t mipi_dsi_bus;
     esp_lcd_dsi_bus_config_t bus_config = JD9365_PANEL_BUS_DSI_2CH_CONFIG();
+    LCD_STAGE("DSI clock=auto 2x1500Mbps");
     ESP_ERROR_CHECK(esp_lcd_new_dsi_bus(&bus_config, &mipi_dsi_bus));
 
     ESP_LOGI(TAG, "Install MIPI DSI LCD control panel");
     // 我们使用DBI接口发送LCD命令和参数
     esp_lcd_dbi_io_config_t dbi_config = JD9365_PANEL_IO_DBI_CONFIG();
 
+    LCD_STAGE("DBI");
     ESP_ERROR_CHECK(esp_lcd_new_panel_io_dbi(mipi_dsi_bus, &dbi_config, &io_handle));
 
     // 创建JD9365控制面板
     esp_lcd_dpi_panel_config_t dpi_config = JD9365_800_1280_PANEL_60HZ_DPI_CONFIG(MIPI_DPI_PX_FORMAT);
 
+#if P4_NEW_PANEL
+    dpi_config.dpi_clock_freq_mhz = 70;
+    dpi_config.video_timing.vsync_back_porch = 10;
+#endif
     jd9365_vendor_config_t vendor_config = {
         .mipi_config = {
             .dsi_bus = mipi_dsi_bus,
@@ -105,12 +119,17 @@ void jd9365_lcd::begin()
         .bits_per_pixel = LCD_BIT_PER_PIXEL,
         .vendor_config = &vendor_config,
     };
+    LCD_STAGE("JD9365 new panel 800x1280 70MHz");
     ESP_ERROR_CHECK(esp_lcd_new_panel_jd9365(io_handle, &panel_config, &panel_handle));
+    LCD_STAGE("reset GPIO27");
     ESP_ERROR_CHECK(esp_lcd_panel_reset(panel_handle));
+    LCD_STAGE("panel init");
     ESP_ERROR_CHECK(esp_lcd_panel_init(panel_handle));
+    LCD_STAGE("mirror");
     ESP_ERROR_CHECK(esp_lcd_panel_mirror(panel_handle,true,true));
 
     // 打开背光
+    LCD_STAGE("backlight GPIO23 ON");
     example_bsp_set_lcd_backlight(EXAMPLE_LCD_BK_LIGHT_ON_LEVEL);
 }
 

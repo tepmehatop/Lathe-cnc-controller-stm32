@@ -47,7 +47,8 @@ void jd9165_lcd::begin()
     esp_lcd_dsi_bus_config_t bus_cfg = {};
     bus_cfg.bus_id = 0;
     bus_cfg.num_data_lanes = 2;
-    bus_cfg.phy_clk_src = MIPI_DSI_PHY_CLK_SRC_DEFAULT;
+    // phy_clk_src = 0 даёт ESP-IDF выбрать PLL_F20M для ES и XTAL для rev 3.
+    // Явный MIPI_DSI_PHY_CLK_SRC_DEFAULT задавал устаревший PLL_F20M и на rev 3.
     bus_cfg.lane_bit_rate_mbps = 750;
     ESP_ERROR_CHECK(esp_lcd_new_dsi_bus(&bus_cfg, &bus));
 

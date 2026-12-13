@@ -143,6 +143,9 @@ err:
 }
 
 static const jd9365_lcd_init_cmd_t vendor_specific_init_default[] = {
+#if P4_NEW_PANEL
+#include "jd9365_new_panel.inc"
+#else
 //  {cmd, { data }, data_size, delay_ms}
     {0xE0, (uint8_t[]){0x00}, 1, 0},
     {0xE1, (uint8_t[]){0x93}, 1, 0},
@@ -381,6 +384,7 @@ static const jd9365_lcd_init_cmd_t vendor_specific_init_default[] = {
     {0x29, (uint8_t[]){0x00}, 1, 5},
     {0x11, (uint8_t[]){0x00}, 1, 120},
     {0x35, (uint8_t[]){0x00}, 1, 0},
+#endif
 };
 
 static esp_err_t panel_jd9365_del(esp_lcd_panel_t *panel)
@@ -429,9 +433,12 @@ static esp_err_t panel_jd9365_init(esp_lcd_panel_t *panel)
         return ESP_ERR_INVALID_ARG;
     }
 
+#if !P4_NEW_PANEL
+    // V3 only needs DCS writes. Do not block startup on an optional ID read.
     uint8_t ID[3];
     ESP_RETURN_ON_ERROR(esp_lcd_panel_io_rx_param(io, 0x04, ID, 3), TAG, "read ID failed");
     ESP_LOGI(TAG, "LCD ID: %02X %02X %02X", ID[0], ID[1], ID[2]);
+#endif
 
     ESP_RETURN_ON_ERROR(esp_lcd_panel_io_tx_param(io, JD9365_CMD_PAGE, (uint8_t[]) {
         JD9365_PAGE_USER
